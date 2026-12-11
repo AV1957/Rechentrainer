@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Einmaleins-Trainer</title>
+<meta name="claude:search" content="Ein Trainer für das große Einmaleins. Man löst 20 Mal- oder Geteilt-Aufgaben auf Zeit, sieht bei Fehlern den Rechenweg als geteiltes Rechteck und übt schwierige Aufgaben häufiger.">
+<style>
+:root{color-scheme:light;--bg:#eef5f4;--grid:#cfe3e1;--card:#fff;--ink:#14323f;--blue:#1d5fd1;--red:#c2362b;--green:#17784a;--mark:#ffd84d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10232b;--grid:#1d3a44;--card:#173039;--ink:#e6f2f1;--blue:#7fb0ff;--red:#ff8d80;--green:#6fd6a0;--mark:#8a6d00}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10232b;--grid:#1d3a44;--card:#173039;--ink:#e6f2f1;--blue:#7fb0ff;--red:#ff8d80;--green:#6fd6a0;--mark:#8a6d00}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:17px/1.4 system-ui,sans-serif;color:var(--ink);background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 22px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px)}
+main{max-width:420px;margin:auto;padding:20px 16px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:20px}
+h1{margin:0 0 14px;font-size:1.7rem}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}
+input,select{width:76px;font:inherit;padding:6px;background:var(--card);color:var(--ink);border:1px solid var(--ink);border-radius:4px}
+select{width:150px}
+button{font:inherit;font-weight:700;min-height:50px;border:2px solid var(--ink);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue)}
+.go{width:100%;background:var(--mark);margin-top:12px}
+.top{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.task{font-size:2.6rem;font-weight:800;text-align:center;margin:14px 0 6px}
+.ans{font-size:2.2rem;text-align:center;color:var(--blue);border-bottom:3px solid var(--blue);min-height:3.2rem}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.msg{min-height:1.5em;text-align:center;font-weight:700}
+.area{display:grid;grid-template-columns:10fr var(--r);height:140px;margin:10px 0;border:2px solid var(--ink)}
+.area div{display:grid;place-content:center;text-align:center;font-size:.85rem;min-width:62px}
+.area div:first-child{background:var(--mark)}
+.area div+div{border-left:2px dashed var(--ink)}
+</style><script type='text/javascript' nonce='HOEAItHINKnmAy+RO3as2w==' src='https://c0b26739-cadd-448f-8032-a315d20abc56.frame.claudeusercontent.com/p0N5GhNraVrzfzR5E1GxGO-YYrJDf-VInMxFYBKIIY3UcpkVZJmAN10dtqzLAQHyX8aJPSC9N0eblqfgatkUs8WtGhTxLdVuSu8T3QCqW8xbCiSqpKXEyaDkf9w4Mse_RNrxkBR-Nr4rWtO3xrh8RQ54h-MVD6X1GdTWzjmlshqM8RMVTTfb-exXLPfT6pjcNEIxbZw8z8azbWl036u_SkPiHMciiVkGUR_zA9bu9M8F072l_zpo_q24hLY26JYQsIh9uqUYEcNKZqh3qmSQwhyZ5yGWpIPaIyHiPt35igDA78zCdaBTTQ-_pg_53rXSwUdSrJf7upNY6-jWiCHRc_p_PF-iL64z9sp5sLieO2ldbFK2p0CUU9DUUQvRLfgrWfY8GjWuxHNYHp9cx9I1LGWMjdnJ_epxSr2YsRE_Bcm4bCWk-yJnudKHY9UUTIPYJhR4ddQ10x8C7f5KjHMZEtwL8IJSGeToX6pQMHYur6quiRjfOL_nrqffAghxhodR18KGQOC0Xm9aVhAj-kS340X4RLZOBYIjWdUXsvY0qf2cEXr0jJyLj8HKl1IV5XC78zcWt7Om-y6gzHcNXZU3wvSndMywPjejnNoKiJqkCQBGmd7plfQUVhosty5LBnGgWTRnPBus96VJn0AUkRJraYCirspcQWP94dh5tzHRfnyjY8mtgKCWErXcudWl1xqa6YPhavJBBOK_YfRpivY3jQ'></script></head><body><main><div class="card" id="app"></div></main>
+<script>
+const app=document.getElementById('app'),$=id=>document.getElementById(id);
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let cfg=load('em-cfg',{a1:11,a2:19,b1:2,b2:19,m:'mal'}),weak=load('em-weak',{}),g=null,timer;
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const secs=()=>Math.floor((Date.now()-g.start)/1000);
+const key=()=>`em-best-${cfg.a1}-${cfg.a2}-${cfg.b1}-${cfg.b2}-${cfg.m}`;
+
+function home(){
+  clearInterval(timer);g=null;
+  const n=(id,l)=>`<input id="${id}" type="number" min="1" max="99" value="${cfg[id]}" aria-label="${l}">`;
+  const best=load(key(),null),w=Object.keys(weak).length;
+  app.innerHTML=`<h1>Großes Einmaleins</h1>
+  <label>1. Zahl <span>${n('a1','1. Zahl von')} bis ${n('a2','1. Zahl bis')}</span></label>
+  <label>2. Zahl <span>${n('b1','2. Zahl von')} bis ${n('b2','2. Zahl bis')}</span></label>
+  <label>Aufgaben <select id="m"><option value="mal">Malnehmen</option><option value="geteilt">Teilen</option><option value="mix">Gemischt</option></select></label>
+  <button class="go" id="go">20 Aufgaben starten</button>
+  <p>${best?`Bestzeit ohne Fehler: ${best} s. `:''}${w?`${w} schwierige Aufgaben kommen bevorzugt dran.`:''}</p>`;
+  $('m').value=cfg.m;
+  $('go').onclick=start;
+}
+function start(){
+  for(const k of ['a1','a2','b1','b2'])cfg[k]=Math.min(99,Math.max(1,parseInt($(k).value)||cfg[k]));
+  if(cfg.a1>cfg.a2)[cfg.a1,cfg.a2]=[cfg.a2,cfg.a1];
+  if(cfg.b1>cfg.b2)[cfg.b1,cfg.b2]=[cfg.b2,cfg.b1];
+  cfg.m=$('m').value;save('em-cfg',cfg);run();
+}
+function run(){
+  const list=Object.keys(weak).map(k=>k.split('x').map(Number))
+    .filter(([a,b])=>a>=cfg.a1&&a<=cfg.a2&&b>=cfg.b1&&b<=cfg.b2)
+    .sort(()=>Math.random()-.5).slice(0,8);
+  const seen=new Set(list.map(String));
+  for(let i=0;list.length<20&&i<999;i++){
+    const p=[rand(cfg.a1,cfg.a2),rand(cfg.b1,cfg.b2)];
+    if(!seen.has(String(p))||i>200){seen.add(String(p));list.push(p)}
+  }
+  list.sort(()=>Math.random()-.5);
+  g={list,i:0,ok:0,start:Date.now()};
+  clearInterval(timer);
+  timer=setInterval(()=>{if($('time'))$('time').textContent=secs()+' s'},500);
+  ask();
+}
+function ask(){
+  const [a,b]=g.list[g.i];
+  g.div=cfg.m==='geteilt'||(cfg.m==='mix'&&Math.random()<.5);
+  g.sol=g.div?b:a*b;g.input='';g.wait=false;
+  app.innerHTML=`<div class="top"><span>Aufgabe ${g.i+1} von ${g.list.length}</span><span id="time">${secs()} s</span></div>
+  <div class="task">${g.div?`${a*b} : ${a}`:`${a} × ${b}`}</div>
+  <div class="ans" id="ans" aria-live="polite"></div><p class="msg" id="msg" aria-live="polite"></p>
+  <div id="low"><div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div></div>
+  <button class="go" id="stop">Abbrechen</button>`;
+  app.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>press(x.dataset.k));
+  $('stop').onclick=home;
+}
+function press(k){
+  if(!g||g.wait)return;
+  if(k==='OK')return check();
+  g.input=k==='⌫'?g.input.slice(0,-1):(g.input+k).slice(0,5);
+  $('ans').textContent=g.input;
+}
+function check(){
+  if(!g.input)return;
+  const [a,b]=g.list[g.i],id=a+'x'+b,right=+g.input===g.sol;
+  g.wait=true;
+  if(right){
+    g.ok++;
+    if(weak[id]&&--weak[id]<=0)delete weak[id];
+    $('msg').innerHTML='<span style="color:var(--green)">✓ Richtig</span>';
+    const round=g;setTimeout(()=>{if(g===round)next()},600);
+  }else{
+    weak[id]=2;
+    $('msg').innerHTML=`<span style="color:var(--red)">✗ Richtig ist ${g.sol}</span>`;
+    const t=b>10&&b%10?10:0,r=b-t;
+    $('low').innerHTML=(t?`<div class="area" style="--r:${r}fr"><div>${a} × 10<br><b>${a*10}</b></div><div>${a} × ${r}<br><b>${a*r}</b></div></div><p class="msg">${a*10} + ${a*r} = ${a*b}</p>`:`<p class="msg">${a} × ${b} = ${a*b}</p>`)+'<button class="go" id="nx">Weiter</button>';
+    $('nx').onclick=next;$('nx').focus();
+  }
+  save('em-weak',weak);
+}
+function next(){++g.i<g.list.length?ask():end()}
+function end(){
+  clearInterval(timer);
+  const s=secs(),n=g.list.length,old=load(key(),null),rec=g.ok===n&&(!old||s<old);
+  if(rec)save(key(),s);
+  const ok=g.ok;g=null;
+  app.innerHTML=`<h1>${rec?'Neue Bestzeit! ★':'Runde geschafft'}</h1><p class="task">${ok} von ${n}</p><p>Zeit: ${s} s</p>
+  <button class="go" id="again">Neue Runde</button><button class="go" id="back">Einstellungen ändern</button>`;
+  $('again').onclick=()=>{g=null;run()};$('back').onclick=home;
+}
+addEventListener('keydown',e=>{
+  if(!g)return;
+  if(/^\d$/.test(e.key))press(e.key);
+  else if(e.key==='Backspace')press('⌫');
+  else if(e.key==='Enter'&&!g.wait){e.preventDefault();check()}
+});
+home();
+</script></body></html>
