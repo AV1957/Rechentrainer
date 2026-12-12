@@ -27,7 +27,30 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .area div{display:grid;place-content:center;text-align:center;font-size:.85rem;min-width:62px}
 .area div:first-child{background:var(--mark)}
 .area div+div{border-left:2px dashed var(--ink)}
-</style><script type='text/javascript' nonce='HOEAItHINKnmAy+RO3as2w==' src='https://c0b26739-cadd-448f-8032-a315d20abc56.frame.claudeusercontent.com/p0N5GhNraVrzfzR5E1GxGO-YYrJDf-VInMxFYBKIIY3UcpkVZJmAN10dtqzLAQHyX8aJPSC9N0eblqfgatkUs8WtGhTxLdVuSu8T3QCqW8xbCiSqpKXEyaDkf9w4Mse_RNrxkBR-Nr4rWtO3xrh8RQ54h-MVD6X1GdTWzjmlshqM8RMVTTfb-exXLPfT6pjcNEIxbZw8z8azbWl036u_SkPiHMciiVkGUR_zA9bu9M8F072l_zpo_q24hLY26JYQsIh9uqUYEcNKZqh3qmSQwhyZ5yGWpIPaIyHiPt35igDA78zCdaBTTQ-_pg_53rXSwUdSrJf7upNY6-jWiCHRc_p_PF-iL64z9sp5sLieO2ldbFK2p0CUU9DUUQvRLfgrWfY8GjWuxHNYHp9cx9I1LGWMjdnJ_epxSr2YsRE_Bcm4bCWk-yJnudKHY9UUTIPYJhR4ddQ10x8C7f5KjHMZEtwL8IJSGeToX6pQMHYur6quiRjfOL_nrqffAghxhodR18KGQOC0Xm9aVhAj-kS340X4RLZOBYIjWdUXsvY0qf2cEXr0jJyLj8HKl1IV5XC78zcWt7Om-y6gzHcNXZU3wvSndMywPjejnNoKiJqkCQBGmd7plfQUVhosty5LBnGgWTRnPBus96VJn0AUkRJraYCirspcQWP94dh5tzHRfnyjY8mtgKCWErXcudWl1xqa6YPhavJBBOK_YfRpivY3jQ'></script></head><body><main><div class="card" id="app"></div></main>
+#stop{margin-top:48px}
+.pad [data-k=OK]{grid-column:1/-1;min-height:64px;font-size:1.5rem;background:#1d5fd1;border-color:#1d5fd1;color:#fff}
+body{font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",system-ui,sans-serif}
+.card{border-width:3px;border-radius:22px;box-shadow:0 8px 0 var(--ink)}
+button{border-radius:16px;box-shadow:0 4px 0 var(--ink)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+h1{text-align:center}
+.pad{gap:10px}
+.pad button:not([data-k=OK]){font-size:1.6rem;color:#14323f;background:#ffd84d}
+.pad button:nth-child(3n+2):not([data-k=OK]){background:#8fe3b0}
+.pad button:nth-child(3n):not([data-k=OK]){background:#ffb3c7}
+.go{font-size:1.2rem;color:#14323f;background:#ffd84d}
+#stop{background:var(--card);color:var(--ink);font-size:1rem}
+.preset{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.track{position:relative;height:40px;margin:8px 40px 0 4px;border-bottom:4px dotted var(--ink)}
+.track span{position:absolute;bottom:2px;font-size:1.8rem;transition:left .5s}
+.track .moon{right:-38px}
+.rocket{transform:rotate(45deg)}
+.msg{font-size:1.25rem}
+.pop{animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.25)}}
+.stars{font-size:2.4rem;text-align:center;margin:0}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.track span{transition:none}}
+</style></head><body><main><div class="card" id="app"></div></main>
 <script>
 const app=document.getElementById('app'),$=id=>document.getElementById(id);
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
@@ -41,14 +64,17 @@ function home(){
   clearInterval(timer);g=null;
   const n=(id,l)=>`<input id="${id}" type="number" min="1" max="99" value="${cfg[id]}" aria-label="${l}">`;
   const best=load(key(),null),w=Object.keys(weak).length;
-  app.innerHTML=`<h1>Großes Einmaleins</h1>
+  app.innerHTML=`<h1>🚀 Mathe-Rakete</h1><p class="msg">Fliege mit richtigen Antworten zum Mond!</p>
+  <div class="preset"><button data-p="10">🐣 Kleines 1×1</button><button data-p="19">🦁 Großes 1×1</button></div>
   <label>1. Zahl <span>${n('a1','1. Zahl von')} bis ${n('a2','1. Zahl bis')}</span></label>
   <label>2. Zahl <span>${n('b1','2. Zahl von')} bis ${n('b2','2. Zahl bis')}</span></label>
   <label>Aufgaben <select id="m"><option value="mal">Malnehmen</option><option value="geteilt">Teilen</option><option value="mix">Gemischt</option></select></label>
-  <button class="go" id="go">20 Aufgaben starten</button>
+  <button class="go" id="go">Start! 20 Aufgaben</button>
   <p>${best?`Bestzeit ohne Fehler: ${best} s. `:''}${w?`${w} schwierige Aufgaben kommen bevorzugt dran.`:''}</p>`;
   $('m').value=cfg.m;
   $('go').onclick=start;
+  app.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{const big=x.dataset.p==='19';
+    $('a1').value=big?11:2;$('a2').value=x.dataset.p;$('b1').value=2;$('b2').value=x.dataset.p;start()});
 }
 function start(){
   for(const k of ['a1','a2','b1','b2'])cfg[k]=Math.min(99,Math.max(1,parseInt($(k).value)||cfg[k]));
@@ -76,6 +102,8 @@ function ask(){
   g.div=cfg.m==='geteilt'||(cfg.m==='mix'&&Math.random()<.5);
   g.sol=g.div?b:a*b;g.input='';g.wait=false;
   app.innerHTML=`<div class="top"><span>Aufgabe ${g.i+1} von ${g.list.length}</span><span id="time">${secs()} s</span></div>
+  <div class="track"><span class="rocket-wrap" id="ship" style="left:${g.ok/g.list.length*100}%"><span class="rocket" style="position:static;display:inline-block">🚀</span></span><span class="moon">🌕</span></div>
+  <div>⭐ ${g.ok}</div>
   <div class="task">${g.div?`${a*b} : ${a}`:`${a} × ${b}`}</div>
   <div class="ans" id="ans" aria-live="polite"></div><p class="msg" id="msg" aria-live="polite"></p>
   <div id="low"><div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div></div>
@@ -96,11 +124,13 @@ function check(){
   if(right){
     g.ok++;
     if(weak[id]&&--weak[id]<=0)delete weak[id];
-    $('msg').innerHTML='<span style="color:var(--green)">✓ Richtig</span>';
+    const lob=['Super! 🎉','Klasse! 🌟','Spitze! 💪','Genau! 🦊','Wow! 🦄'];
+    $('msg').innerHTML=`<span style="color:var(--green)">${lob[rand(0,lob.length-1)]}</span>`;
+    $('msg').classList.add('pop');$('ship').style.left=g.ok/g.list.length*100+'%';
     const round=g;setTimeout(()=>{if(g===round)next()},600);
   }else{
     weak[id]=2;
-    $('msg').innerHTML=`<span style="color:var(--red)">✗ Richtig ist ${g.sol}</span>`;
+    $('msg').innerHTML=`<span style="color:var(--red)">🙈 Fast! Richtig ist ${g.sol}</span>`;
     const t=b>10&&b%10?10:0,r=b-t;
     $('low').innerHTML=(t?`<div class="area" style="--r:${r}fr"><div>${a} × 10<br><b>${a*10}</b></div><div>${a} × ${r}<br><b>${a*r}</b></div></div><p class="msg">${a*10} + ${a*r} = ${a*b}</p>`:`<p class="msg">${a} × ${b} = ${a*b}</p>`)+'<button class="go" id="nx">Weiter</button>';
     $('nx').onclick=next;$('nx').focus();
@@ -113,7 +143,7 @@ function end(){
   const s=secs(),n=g.list.length,old=load(key(),null),rec=g.ok===n&&(!old||s<old);
   if(rec)save(key(),s);
   const ok=g.ok;g=null;
-  app.innerHTML=`<h1>${rec?'Neue Bestzeit! ★':'Runde geschafft'}</h1><p class="task">${ok} von ${n}</p><p>Zeit: ${s} s</p>
+  app.innerHTML=`<h1>${rec?'Neue Bestzeit! 🏆':ok===n?'Auf dem Mond gelandet! 🌕':'Gut geflogen! 🚀'}</h1><p class="stars pop">${'⭐'.repeat(ok===n?3:ok>=n*.7?2:1)}</p><p class="task">${ok} von ${n}</p><p>Zeit: ${s} s</p>
   <button class="go" id="again">Neue Runde</button><button class="go" id="back">Einstellungen ändern</button>`;
   $('again').onclick=()=>{g=null;run()};$('back').onclick=home;
 }
